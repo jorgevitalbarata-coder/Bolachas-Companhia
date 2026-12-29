@@ -1,8 +1,8 @@
 // Dados da loja. É o único ficheiro que precisas de mudar no dia a dia.
 // O que ficar vazio ('') não aparece no site.
 const LOJA = {
-  whatsapp: '',   // só algarismos, com indicativo. Exemplo: '351' seguido do número
-  email: '',
+  whatsapp: '351926858241',   // só algarismos, com indicativo
+  email: 'jorge.vital.barata@gmail.com',
   telefone: '',
   instagram: '',  // só o nome da conta, sem @
   morada: '',

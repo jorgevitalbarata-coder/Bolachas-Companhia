@@ -71,8 +71,10 @@
     <div class="talao">
       <h2>Mensagem a enviar</h2>
       <pre id="mensagem"></pre>
-      <div class="acoes" id="envio"></div>
-      <p id="estado" role="status"></p>
+      <div id="envio">
+        <button class="botao" id="enviar" type="button" aria-expanded="false" aria-controls="opcoes">Enviar mensagem</button>
+        <div id="opcoes" hidden><p>Por onde queres enviar? A mensagem já vai escrita, só tens de carregar em enviar.</p></div>
+      </div>
     </div>
   </section>
 </main>

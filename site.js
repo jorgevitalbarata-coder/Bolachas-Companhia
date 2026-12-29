@@ -132,14 +132,20 @@
     return partes.join('\n');
   }
 
+  function mostraOpcoes(sim) {
+    $('opcoes').hidden = !sim;
+    $('enviar').setAttribute('aria-expanded', sim);
+    if (sim) $('opcoes').scrollIntoView({ block: 'nearest' });
+  }
+
   function mostraMensagem() {
     const texto = mensagem();
     $('mensagem').textContent = texto || aviso();
     $('envio').hidden = !texto;
-    $('estado').textContent = '';
+    if (!texto) mostraOpcoes(false);
     const t = encodeURIComponent(texto);
     if (LOJA.whatsapp) $('envio').querySelector('[data-w]').href = `https://wa.me/${LOJA.whatsapp}?text=${t}`;
-    if (LOJA.email) $('envio').querySelector('[data-e]').href = `mailto:${LOJA.email}?subject=Encomenda%20de%20bolachas&body=${t}`;
+    if (LOJA.email) $('envio').querySelector('[data-e]').href = `mailto:${LOJA.email}?subject=Encomenda%20de%20bolachas&body=${t.replaceAll('%0A', '%0D%0A')}`;
   }
 
   function mostra() {
@@ -163,33 +169,23 @@
     mostraMensagem();
   }
 
-  // Envio: só aparecem os canais preenchidos em config.js.
-  if (LOJA.whatsapp) {
-    const a = cria('a', { className: 'botao', textContent: 'Enviar por WhatsApp' });
-    a.dataset.w = '';
-    $('envio').append(a);
-  }
-  if (LOJA.email) {
-    const a = cria('a', { className: LOJA.whatsapp ? 'ligeiro' : 'botao', textContent: 'Enviar por email' });
-    a.dataset.e = '';
-    $('envio').append(a);
-  }
-  const copiar = cria('button', { type: 'button', className: LOJA.whatsapp || LOJA.email ? 'ligeiro' : 'botao', textContent: 'Copiar mensagem' });
-  copiar.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(mensagem());
-      $('estado').textContent = 'Mensagem copiada.';
-    } catch {
-      getSelection().selectAllChildren($('mensagem'));
-      $('estado').textContent = 'Não foi possível copiar. O texto ficou selecionado: copia-o à mão.';
-    }
-  });
-  $('envio').append(copiar);
+  // Envio: o botão abre as opções. Só aparecem os canais preenchidos em config.js.
+  const numeroBonito = LOJA.whatsapp.replace(/^351(\d{3})(\d{3})(\d{3})$/, '+351 $1 $2 $3');
+  const opcao = (nome, detalhe, marca) => {
+    const a = cria('a', { className: 'opcao' }, cria('b', { textContent: nome }), cria('span', { textContent: detalhe }));
+    a.dataset[marca] = '';
+    $('opcoes').append(a);
+    return a;
+  };
+  if (LOJA.whatsapp) Object.assign(opcao('WhatsApp', numeroBonito, 'w'), { target: '_blank', rel: 'noopener' });
+  if (LOJA.email) opcao('Email', LOJA.email, 'e');
+  $('enviar').addEventListener('click', () => mostraOpcoes($('opcoes').hidden));
 
   const contacto = (texto, href) => $('contactos').append(cria('li', {}, href ? cria('a', { href, textContent: texto }) : texto));
   if (LOJA.morada) contacto(LOJA.morada);
   if (LOJA.horario) contacto(LOJA.horario);
   if (LOJA.telefone) contacto(LOJA.telefone, `tel:${LOJA.telefone.replace(/\s/g, '')}`);
+  if (LOJA.whatsapp) contacto(`WhatsApp: ${numeroBonito}`, `https://wa.me/${LOJA.whatsapp}`);
   if (LOJA.email) contacto(LOJA.email, `mailto:${LOJA.email}`);
   if (LOJA.instagram) contacto(`Instagram: ${LOJA.instagram}`, `https://www.instagram.com/${LOJA.instagram}/`);
 
