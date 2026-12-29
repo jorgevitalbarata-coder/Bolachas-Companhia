@@ -11,9 +11,9 @@ const LOJA = {
   // porLeva: quantas bolachas traz cada leva (cada leva é de um só tipo)
   // preco: preço de uma leva, por exemplo: '0,00 €'
   bolachas: [
-    { id: 'manteiga', porLeva: 12, preco: '', cena: 'copo',
+    { id: 'manteiga', porLeva: 12, preco: '', cena: 'monte-manteiga',
       titulo: 'Bolachas de manteiga',
-      texto: 'Estendo a massa e corto-as uma a uma com um copo. É a forma que uso, e é por isso que saem redondas e lisas.' },
+      texto: 'Redondas, lisas e douradas, com sabor a manteiga.' },
     { id: 'cookie', porLeva: 12, preco: '', cena: 'monte',
       titulo: 'Cookies',
       texto: 'Irregulares, douradas e cheias de pepitas de chocolate, com pedaços até ao bordo.' },
