@@ -22,7 +22,7 @@ const LOJA = {
     { id: 'manteiga', uma: 'bolacha de manteiga', preco: 3, cena: 'monte-manteiga',
       titulo: 'Bolachas de manteiga',
       texto: 'Redondas, lisas e douradas, com sabor a manteiga.',
-      ingredientes: '', alergenios: '', foto: '' },
+      ingredientes: 'Açúcar, manteiga, farinha de trigo e ovos.', alergenios: 'trigo (glúten), leite e ovos.', foto: '' },
     { id: 'cookie', uma: 'cookie', preco: 6, cena: 'monte',
       titulo: 'Cookies',
       texto: 'Irregulares, douradas e cheias de pepitas de chocolate, com pedaços até ao bordo.',
