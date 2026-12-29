@@ -1,0 +1,36 @@
+# Bolachas & Companhia
+
+Site da loja. HTML, CSS e JavaScript simples, sem instalação nem compilação.
+
+## Ver no computador
+
+Abre o `index.html` no browser.
+
+## Mudar os dados da loja
+
+Tudo está em `config.js`: WhatsApp, email, telefone, morada, horário, preços, nomes das bolachas e número de lugares na lata. O que ficar vazio não aparece no site.
+
+Enquanto não houver WhatsApp nem email, o cliente só consegue copiar a mensagem da encomenda.
+
+Cada bolacha usa a imagem `assets/<id>.svg`. Para juntar uma nova, acrescenta-a em `config.js` e põe a imagem com o mesmo nome.
+
+## Ligar ao computador
+
+```
+git clone https://github.com/jorgevitalbarata-coder/Bolachas-Companhia.git
+cd Bolachas-Companhia
+```
+
+Para receber alterações: `git pull`. Para enviar as tuas:
+
+```
+git add .
+git commit -m "O que mudou"
+git push
+```
+
+## Pôr online
+
+No GitHub: Settings, Pages, Deploy from a branch, `main`, `/ (root)`, Save.
+
+Fontes: Young Serif e Alegreya Sans (SIL Open Font License).

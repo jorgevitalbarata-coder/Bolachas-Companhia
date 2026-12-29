@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bolachas &amp; Companhia</title>
+<meta name="claude:search" content="Site da loja Bolachas &amp; Companhia. Abre-se uma lata redonda com o logótipo na tampa, enche-se com quatro tipos de bolacha e prepara-se a mensagem de encomenda. Fundo amarelo-manteiga, lata verde-salva e bolachas ilustradas.">
+<meta name="description" content="Abre a lata, enche-a com as tuas bolachas preferidas e envia a encomenda.">
+<meta property="og:title" content="Bolachas &amp; Companhia">
+<meta property="og:description" content="Sabor em cada dentada.">
+<meta property="og:image" content="assets/partilha.jpg">
+<meta name="theme-color" content="#f0c566">
+<link rel="icon" href="assets/pepitas.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="assets/icone-180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<a class="saltar" href="#bolachas">Saltar para as bolachas</a>
+
+<header class="topo">
+  <a class="marca" href="#inicio">Bolachas &amp; Companhia</a>
+  <nav aria-label="Principal">
+    <a href="#bolachas">Bolachas</a>
+    <a href="#encomenda">Encomendar</a>
+  </nav>
+</header>
+
+<main>
+  <section class="inicio" id="inicio">
+    <div class="conversa">
+      <h1>Sabor em cada dentada</h1>
+      <div id="fechada">
+        <p>Abre a lata e enche-a com as bolachas de que mais gostas. Depois é só enviar a encomenda.</p>
+        <button class="botao" id="abrir" type="button">Abrir a lata</button>
+      </div>
+      <div id="aberta" hidden>
+        <ul class="escolha" id="escolha"></ul>
+        <p class="conta" id="conta" role="status"></p>
+        <div class="acoes">
+          <a class="botao" href="#encomenda" id="rever">Rever encomenda</a>
+          <button class="ligeiro" id="sortido" type="button">Encher com sortido</button>
+          <button class="ligeiro" id="esvaziar" type="button">Esvaziar</button>
+        </div>
+      </div>
+    </div>
+    <div class="palco">
+      <div class="lata" id="lata">
+        <div class="fundo"><div class="lugares" id="lugares"></div></div>
+        <img class="tampa" src="assets/logotipo.webp" width="906" height="906" alt="Bolachas &amp; Companhia, sabor em cada dentada">
+      </div>
+    </div>
+  </section>
+
+  <section class="bolachas" id="bolachas">
+    <h2>As bolachas</h2>
+    <div class="tabuleiro" id="tabuleiro"></div>
+  </section>
+
+  <section class="encomenda" id="encomenda">
+    <div class="pedido">
+      <h2>A tua encomenda</h2>
+      <p class="aviso">Tens alergias ou intolerâncias? Escreve-as nas notas e espera pela nossa resposta antes de comer qualquer bolacha.</p>
+      <form id="form">
+        <label for="nome">Nome</label>
+        <input id="nome" autocomplete="name">
+        <label for="dia">Para que dia</label>
+        <input id="dia" type="date">
+        <label for="notas">Notas</label>
+        <textarea id="notas" rows="3"></textarea>
+      </form>
+    </div>
+    <div class="talao">
+      <h3>Mensagem a enviar</h3>
+      <pre id="mensagem"></pre>
+      <div class="acoes" id="envio"></div>
+      <p id="estado" role="status"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <img src="assets/logotipo.webp" width="906" height="906" alt="" loading="lazy">
+  <div>
+    <p class="marca">Bolachas &amp; Companhia</p>
+    <ul id="contactos"></ul>
+  </div>
+</footer>
+
+<script src="config.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
