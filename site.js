@@ -1,8 +1,8 @@
 {
   const $ = id => document.getElementById(id);
   const MINIMO = LOJA.minimo;
-  const COLUNAS = 3;      // por qualidade, dentro da caixa
-  const DESENHADAS = 60;  // daqui para cima as bolachas são um padrão repetido, para a caixa não ter fim
+  const COLUNAS = 3;      // por qualidade, dentro da lata
+  const DESENHADAS = 60;  // daqui para cima as bolachas são um padrão repetido, para a lata não ter fim
   const LIMITE = 9999;
   const CHAVE = 'caixa-bolachas';
   const cria = (tag, props = {}, ...filhos) => {
@@ -51,9 +51,11 @@
     const texto = cria('div', {}, cria('h2', { textContent: b.titulo }), cria('p', { textContent: b.texto }));
     if (b.preco) texto.append(cria('p', { className: 'preco', textContent: `${euros(b.preco)} cada ${MINIMO}` }));
     texto.append(juntar);
-    $('receitas').append(cria('article', {}, cria('img', { src: `assets/${b.cena}.svg`, alt: '', width: 560, height: 400 }), texto));
+    $('receitas').append(cria('article', {}, b.foto
+      ? cria('img', { className: 'foto', src: `assets/${b.foto}`, alt: b.titulo })
+      : cria('img', { src: `assets/${b.cena}.svg`, alt: '', width: 560, height: 400 }), texto));
 
-    const divisao = cria('div', { className: 'divisao', tabIndex: 0, role: 'group', ariaLabel: `Na caixa: ${b.titulo.toLowerCase()}` });
+    const divisao = cria('div', { className: 'divisao', tabIndex: 0, role: 'group', ariaLabel: `Na lata: ${b.titulo.toLowerCase()}` });
     $('dentro').append(divisao);
     return { b, menos, mais, numero, juntar, divisao };
   });
@@ -65,7 +67,7 @@
     if (quantas(b) > antes) mostraUltima(b);
   }
 
-  // Desce a caixa até à última bolacha que entrou.
+  // Desce o lado até à última bolacha que entrou.
   function mostraUltima(b) {
     const { divisao } = linhas.find(l => l.b === b);
     const fila = divisao.clientWidth / COLUNAS;
@@ -105,10 +107,17 @@
     for (let i = 0; i < vazios; i++) divisao.append(cria('div', { className: 'vazio' }));
   }
 
-  function abre() {
-    $('caixa').classList.add('aberta');
-    $('fechada').hidden = true;
-    $('aberta').hidden = false;
+  const CONVITE = $('convite').textContent;
+  function abre(sim = true) {
+    const lata = $('caixa');
+    if (lata.classList.contains('aberta') === sim) return;
+    lata.classList.toggle('aberta', sim);
+    lata.classList.toggle('fechada', !sim);
+    $('dentro').inert = !sim;
+    $('fechada').hidden = sim;
+    $('aberta').hidden = !sim;
+    const n = LOJA.bolachas.reduce((t, b) => t + quantas(b), 0);
+    $('convite').textContent = n ? `A tua lata tem ${escolhidas().map(b => conta(quantas(b), b)).join(' e ')}. Abre-a para mudares o que lá está.` : CONVITE;
   }
 
   function aviso() {
@@ -155,7 +164,7 @@
       if (document.activeElement !== l.numero || acerta(l.numero.value) !== n) l.numero.value = n;
       l.menos.disabled = !n;
       l.mais.disabled = l.juntar.disabled = n >= LIMITE;
-      l.juntar.textContent = n ? `Pôr mais ${MINIMO} (já tens ${n})` : `Pôr ${MINIMO} na caixa`;
+      l.juntar.textContent = n ? `Pôr mais ${MINIMO} (já tens ${n})` : `Pôr ${MINIMO} na lata`;
     });
     $('conta').textContent = pronta()
       ? `${escolhidas().map(b => conta(quantas(b), b)).join(' e ')}. Já podes encomendar.`
@@ -189,11 +198,33 @@
   if (LOJA.email) contacto(LOJA.email, `mailto:${LOJA.email}`);
   if (LOJA.instagram) contacto(`Instagram: ${LOJA.instagram}`, `https://www.instagram.com/${LOJA.instagram}/`);
 
+  // Informações
+  const linha = (onde, titulo, ...textos) => $(onde).append(cria('dt', { textContent: titulo }), ...textos.map(t => cria('dd', { textContent: t })));
+  for (const b of LOJA.bolachas) {
+    const textos = [];
+    if (b.ingredientes) textos.push(b.ingredientes);
+    if (b.alergenios) textos.push(`Alergénios: ${b.alergenios}`);
+    if (!b.ingredientes || !b.alergenios) textos.push(b.ingredientes || b.alergenios
+      ? 'Para mais detalhes, pergunta-me antes de encomendares.'
+      : 'Pede-me a lista de ingredientes e alergénios antes de encomendares.');
+    linha('ingredientes', b.titulo, ...textos);
+  }
+  const dias = LOJA.antecedenciaDias;
+  linha('condicoes', 'Entrega', LOJA.entrega || 'Combinamos o sítio e a hora por mensagem.');
+  linha('condicoes', 'Pagamento', LOJA.pagamento || 'Combinamos por mensagem.');
+  linha('condicoes', 'Antecedência', dias
+    ? `Encomenda com pelo menos ${dias} ${dias === 1 ? 'dia' : 'dias'} de antecedência.`
+    : 'Diz-me para que dia queres e eu respondo se consigo.');
+  linha('condicoes', 'Quantidade mínima', `${MINIMO} de cada qualidade que escolheres.`);
+
   const hoje = new Date();
+  hoje.setDate(hoje.getDate() + dias);
   $('dia').min = [hoje.getFullYear(), hoje.getMonth() + 1, hoje.getDate()].map(n => String(n).padStart(2, '0')).join('-');
   $('form').addEventListener('input', mostraMensagem);
   $('form').addEventListener('submit', e => e.preventDefault());
   $('abrir').addEventListener('click', () => { abre(); $('escolha').querySelector('button:not(:disabled)')?.focus({ preventScroll: true }); });
+  $('fechar').addEventListener('click', () => { abre(false); $('abrir').focus({ preventScroll: true }); });
+  $('dentro').inert = true;
   $('esvaziar').addEventListener('click', () => { LOJA.bolachas.forEach(b => { caixa[b.id] = 0; }); mostra(); linhas.forEach(l => l.divisao.scrollTo({ top: 0 })); });
 
   // Abas: a página aberta está no endereço (#bolachas), por isso o botão de voltar funciona.

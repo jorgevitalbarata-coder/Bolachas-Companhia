@@ -12,7 +12,11 @@ Tudo está em `config.js`: WhatsApp, email, telefone, morada, horário, nomes da
 
 O botão "Enviar mensagem" mostra o WhatsApp e o email que estiverem preenchidos. Pelo menos um tem de existir.
 
-Cada bolacha usa duas imagens: `assets/<id>.svg` (a que entra na caixa) e `assets/<cena>.svg` (a grande). Para juntar uma nova, acrescenta-a em `config.js` e põe as duas imagens em `assets`.
+Cada bolacha usa duas imagens: `assets/<id>.svg` (a que entra na lata) e `assets/<cena>.svg` (a grande). Para juntar uma nova, acrescenta-a em `config.js` e põe as duas imagens em `assets`.
+
+## Fotografias
+
+Põe a fotografia em `assets` e escreve o nome do ficheiro em `foto`, na bolacha certa do `config.js`. Enquanto estiver vazio, aparece o desenho.
 
 ## Ligar ao computador
 
