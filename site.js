@@ -1,7 +1,8 @@
 {
   const $ = id => document.getElementById(id);
-  const TOTAL = LOJA.lugaresNoPote;
-  const CHAVE = 'pote-bolachas';
+  const LUGARES = 12;   // bolachas desenhadas no pote, só ilustração
+  const MAXIMO = 20;    // levas de cada bolacha por encomenda
+  const CHAVE = 'levas-bolachas';
   const porId = id => LOJA.bolachas.find(b => b.id === id);
   const cria = (tag, props = {}, ...filhos) => {
     const e = Object.assign(document.createElement(tag), props);
@@ -10,53 +11,72 @@
   };
   const imagem = b => cria('img', { src: `assets/${b.id}.svg`, alt: '', width: 240, height: 240 });
 
-  // O pote é a lista das bolachas, pela ordem em que entraram.
-  let pote = [];
+  // Quantas levas de cada bolacha: { manteiga: 1, cookie: 2 }
+  let levas = {};
   try {
-    const guardada = JSON.parse(localStorage.getItem(CHAVE)) || [];
-    pote = guardada.filter(porId).slice(0, TOTAL);
+    const guardadas = JSON.parse(localStorage.getItem(CHAVE)) || {};
+    for (const b of LOJA.bolachas) {
+      const n = Math.trunc(Number(guardadas[b.id]));
+      if (n > 0) levas[b.id] = Math.min(n, MAXIMO);
+    }
   } catch { /* sem armazenamento, começa vazia */ }
 
-  const quantas = id => pote.filter(x => x === id).length;
+  const quantas = id => levas[id] || 0;
+  const total = () => LOJA.bolachas.reduce((t, b) => t + quantas(b.id), 0);
+  const frase = b => `${quantas(b.id)} ${quantas(b.id) === 1 ? 'leva' : 'levas'} de ${b.titulo.toLowerCase()}`;
 
   // Lugares: filas encostadas, de baixo para cima, como num pote a sério.
-  const colunas = Math.max(2, Math.round(Math.sqrt(TOTAL * 0.8)));
-  const filas = Math.ceil(TOTAL / colunas);
+  const colunas = Math.max(2, Math.round(Math.sqrt(LUGARES * 0.8)));
+  const filas = Math.ceil(LUGARES / colunas);
   const largura = 92 / colunas;                 // em % da largura do pote por dentro
   const PROPORCAO = 0.88;                       // largura / altura do interior
   const subida = Math.min(largura * PROPORCAO * 0.94, (100 - largura * PROPORCAO) / Math.max(1, filas - 1));
-  const lugares = Array.from({ length: TOTAL }, (_, i) => {
+  const lugares = Array.from({ length: LUGARES }, (_, i) => {
     const fila = Math.floor(i / colunas);
-    const b = cria('button', { type: 'button', className: 'lugar' });
+    const b = cria('div', { className: 'lugar' });
     b.style.width = `${largura * 1.04}%`;
     b.style.left = `${(i % colunas) * largura + (fila % 2 ? 7 : 0)}%`;
     b.style.bottom = `${fila * subida}%`;
     b.style.setProperty('--r', `${(i * 67) % 90 - 45}deg`);
-    b.addEventListener('click', () => { if (pote[i]) { pote.splice(i, 1); mostra(); } });
+    b.style.setProperty('--espera', `${i * 35}ms`);
     $('lugares').append(b);
     return b;
   });
 
   const linhas = LOJA.bolachas.map(b => {
-    const menos = cria('button', { type: 'button', textContent: '−', ariaLabel: `Tirar ${b.nome}` });
-    const mais = cria('button', { type: 'button', textContent: '+', ariaLabel: `Juntar ${b.nome}` });
+    const menos = cria('button', { type: 'button', textContent: '−', ariaLabel: `Tirar uma leva de ${b.titulo.toLowerCase()}` });
+    const mais = cria('button', { type: 'button', textContent: '+', ariaLabel: `Juntar uma leva de ${b.titulo.toLowerCase()}` });
     const n = cria('output');
-    menos.addEventListener('click', () => { pote.splice(pote.lastIndexOf(b.id), 1); mostra(); });
-    mais.addEventListener('click', () => junta(b.id));
+    menos.addEventListener('click', () => muda(b.id, -1));
+    mais.addEventListener('click', () => muda(b.id, 1));
     $('escolha').append(cria('li', {}, imagem(b), cria('b', { textContent: b.titulo }),
       cria('div', { className: 'passos' }, menos, n, mais)));
 
     const juntar = cria('button', { type: 'button', className: 'botao' });
-    juntar.addEventListener('click', () => { abre(); junta(b.id); });
+    juntar.addEventListener('click', () => { abre(); muda(b.id, 1); });
     const texto = cria('div', {}, cria('h3', { textContent: b.titulo }), cria('p', { textContent: b.texto }));
-    if (b.preco) texto.append(cria('p', { className: 'preco', textContent: b.preco }));
+    if (b.porLeva) texto.append(cria('p', { textContent: `Cada leva traz ${b.porLeva}.` }));
+    if (b.preco) texto.append(cria('p', { className: 'preco', textContent: `${b.preco} por leva` }));
     texto.append(juntar);
     $('receitas').append(cria('article', {}, cria('img', { src: `assets/${b.cena}.svg`, alt: '', width: 560, height: 400 }), texto));
     return { b, menos, mais, n, juntar };
   });
 
-  function junta(id) {
-    if (pote.length < TOTAL) { pote.push(id); mostra(); }
+  function muda(id, passo) {
+    levas[id] = Math.min(MAXIMO, Math.max(0, quantas(id) + passo));
+    mostra();
+  }
+
+  // O pote enche com a primeira leva e mistura as bolachas na proporção pedida.
+  function recheio() {
+    if (!total()) return [];
+    const postas = {};
+    return Array.from({ length: LUGARES }, (_, i) => {
+      const falta = b => (quantas(b.id) / total()) * (i + 1) - (postas[b.id] || 0);
+      const { id } = LOJA.bolachas.reduce((a, b) => (falta(b) > falta(a) + 1e-9 ? b : a));
+      postas[id] = (postas[id] || 0) + 1;
+      return id;
+    });
   }
 
   function abre() {
@@ -66,9 +86,8 @@
   }
 
   function mensagem() {
-    const linhasTexto = LOJA.bolachas.filter(b => quantas(b.id)).map(b => `${quantas(b.id)} × ${b.nome}`);
-    if (!linhasTexto.length) return '';
-    const partes = ['Olá! Queria encomendar um pote com:', ...linhasTexto];
+    if (!total()) return '';
+    const partes = ['Olá! Queria encomendar:', ...LOJA.bolachas.filter(b => quantas(b.id)).map(frase)];
     const dia = $('dia').value;
     if (dia) partes.push('', `Para o dia ${dia.split('-').reverse().join('/')}`);
     const notas = $('notas').value.trim();
@@ -80,7 +99,7 @@
 
   function mostraMensagem() {
     const texto = mensagem();
-    $('mensagem').textContent = texto || 'O pote ainda está vazio. Junta bolachas para veres aqui a mensagem.';
+    $('mensagem').textContent = texto || 'Ainda não escolheste nenhuma leva. Escolhe pelo menos uma para veres aqui a mensagem.';
     $('envio').hidden = !texto;
     $('estado').textContent = '';
     const t = encodeURIComponent(texto);
@@ -89,28 +108,23 @@
   }
 
   function mostra() {
+    const pote = recheio();
     lugares.forEach((el, i) => {
       const id = pote[i] || '';
-      if (el.dataset.id === id) return;
+      if ((el.dataset.id || '') === id) return;
       el.dataset.id = id;
-      el.classList.toggle('cheio', !!id);
-      el.disabled = !id;
       el.replaceChildren(...(id ? [imagem(porId(id))] : []));
-      el.ariaLabel = id ? `Tirar ${porId(id).nome} do pote` : 'Lugar vazio';
     });
-    const cheia = pote.length >= TOTAL;
     linhas.forEach(({ b, menos, mais, n, juntar }) => {
       n.textContent = quantas(b.id);
       menos.disabled = !quantas(b.id);
-      mais.disabled = cheia;
-      juntar.disabled = cheia;
-      juntar.textContent = cheia ? 'O pote está cheio'
-        : quantas(b.id) ? `Pôr mais uma (${quantas(b.id)} no pote)` : 'Pôr no pote';
+      mais.disabled = juntar.disabled = quantas(b.id) >= MAXIMO;
+      juntar.textContent = quantas(b.id) ? `Juntar outra leva (já tens ${quantas(b.id)})` : 'Encomendar uma leva';
     });
-    $('conta').textContent = cheia ? 'Pote cheio. Está pronto a encomendar.' : `${pote.length} de ${TOTAL} bolachas no pote`;
-    $('sortido').hidden = cheia;
-    $('esvaziar').hidden = !pote.length;
-    try { localStorage.setItem(CHAVE, JSON.stringify(pote)); } catch { /* ignora */ }
+    const escolhidas = LOJA.bolachas.filter(b => quantas(b.id)).map(frase);
+    $('conta').textContent = escolhidas.length ? escolhidas.join(' e ') : 'Escolhe quantas levas queres de cada.';
+    $('rever').hidden = $('esvaziar').hidden = !escolhidas.length;
+    try { localStorage.setItem(CHAVE, JSON.stringify(levas)); } catch { /* ignora */ }
     mostraMensagem();
   }
 
@@ -149,15 +163,8 @@
   $('form').addEventListener('input', mostraMensagem);
   $('form').addEventListener('submit', e => e.preventDefault());
   $('abrir').addEventListener('click', () => { abre(); $('escolha').querySelector('button:not(:disabled)')?.focus({ preventScroll: true }); });
-  $('esvaziar').addEventListener('click', () => { pote = []; mostra(); });
-  $('sortido').addEventListener('click', () => {
-    // Junta sempre a bolacha que está em menor número.
-    while (pote.length < TOTAL) {
-      pote.push(LOJA.bolachas.reduce((a, b) => (quantas(b.id) < quantas(a.id) ? b : a)).id);
-    }
-    mostra();
-  });
+  $('esvaziar').addEventListener('click', () => { levas = {}; mostra(); });
 
-  if (pote.length) abre();
+  if (total()) abre();
   mostra();
 }

@@ -8,7 +8,7 @@ Abre o `index.html` no browser.
 
 ## Mudar os dados da loja
 
-Tudo está em `config.js`: WhatsApp, email, telefone, morada, horário, preços, nomes das bolachas e número de lugares no pote. O que ficar vazio não aparece no site.
+Tudo está em `config.js`: WhatsApp, email, telefone, morada, horário, nomes das bolachas, preço por leva e quantas bolachas traz cada leva. O que ficar vazio não aparece no site.
 
 Enquanto não houver WhatsApp nem email, o cliente só consegue copiar a mensagem da encomenda.
 

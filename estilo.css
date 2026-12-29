@@ -53,11 +53,9 @@ button{cursor:pointer}
 .vidro>img{position:absolute;inset:0;width:100%;height:100%}
 .frente{pointer-events:none}
 .lugares{position:absolute;left:7%;right:7%;bottom:5.2%;aspect-ratio:.88}
-.lugar{position:absolute;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
-.lugar:not(.cheio){visibility:hidden}
-.lugar img{display:block;width:100%;height:100%;transform:rotate(var(--r));animation:cair .42s cubic-bezier(.5,0,.8,.6)}
-.lugar.cheio:hover img{filter:brightness(1.07)}
-@keyframes cair{from{transform:translateY(-240%) rotate(calc(var(--r) - 80deg))}}
+.lugar{position:absolute;aspect-ratio:1;padding:0;border:0}
+.lugar img{display:block;width:100%;height:100%;transform:rotate(var(--r));animation:cair .42s cubic-bezier(.5,0,.8,.6) var(--espera) backwards}
+@keyframes cair{from{transform:translateY(-240%) rotate(calc(var(--r) - 80deg));opacity:0}}
 .pano{position:absolute;left:16%;width:68%;height:auto;top:14.5%;z-index:1;transition:transform .8s cubic-bezier(.5,0,.25,1)}
 .rotulo{position:absolute;left:21%;top:37%;width:58%;height:auto;border-radius:50%;z-index:2;box-shadow:0 0 0 3px var(--chocolate);transition:transform .8s cubic-bezier(.5,0,.25,1)}
 /* aberto: o pano pousa atrás do pote e o rótulo fica encostado ao lado */

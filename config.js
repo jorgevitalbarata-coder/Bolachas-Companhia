@@ -8,14 +8,13 @@ const LOJA = {
   morada: '',
   horario: '',
 
-  lugaresNoPote: 12,
-
-  // Para mostrar um preço, escreve-o entre plicas, por exemplo: preco: '0,00 €'
+  // porLeva: quantas bolachas traz cada leva, por exemplo: 'cerca de 00 bolachas'
+  // preco: preço de uma leva, por exemplo: '0,00 €'
   bolachas: [
-    { id: 'manteiga', nome: 'Bolacha de manteiga', preco: '', cena: 'copo',
+    { id: 'manteiga', porLeva: '', preco: '', cena: 'copo',
       titulo: 'Bolachas de manteiga',
       texto: 'Estendo a massa e corto-as uma a uma com um copo. É a forma que uso, e é por isso que saem redondas e lisas.' },
-    { id: 'cookie', nome: 'Cookie', preco: '', cena: 'monte',
+    { id: 'cookie', porLeva: '', preco: '', cena: 'monte',
       titulo: 'Cookies',
       texto: 'Irregulares, douradas e cheias de pepitas de chocolate, com pedaços até ao bordo.' },
   ],
