@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bolachas &amp; Companhia</title>
-<meta name="claude:search" content="Site da loja Bolachas &amp; Companhia. Abre-se uma lata redonda com o logótipo na tampa, enche-se com quatro tipos de bolacha e prepara-se a mensagem de encomenda. Fundo amarelo-manteiga, lata verde-salva e bolachas ilustradas.">
-<meta name="description" content="Abre a lata, enche-a com as tuas bolachas preferidas e envia a encomenda.">
+<meta name="claude:search" content="Site da loja Bolachas &amp; Companhia. Abre-se um pote de vidro com tampa de pano, enche-se com bolachas de manteiga e cookies e prepara-se a mensagem de encomenda. Aspeto de cozinha tradicional, com prateleira de madeira, renda e fundo amarelo-manteiga.">
+<meta name="description" content="Bolachas de manteiga cortadas com um copo e cookies. Enche o pote e envia a encomenda.">
 <meta property="og:title" content="Bolachas &amp; Companhia">
 <meta property="og:description" content="Sabor em cada dentada.">
 <meta property="og:image" content="assets/partilha.jpg">
 <meta name="theme-color" content="#f0c566">
-<link rel="icon" href="assets/pepitas.svg" type="image/svg+xml">
+<link rel="icon" href="assets/cookie.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icone-180.png">
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -30,36 +30,41 @@
     <div class="conversa">
       <h1>Sabor em cada dentada</h1>
       <div id="fechada">
-        <p>Abre a lata e enche-a com as bolachas de que mais gostas. Depois é só enviar a encomenda.</p>
-        <button class="botao" id="abrir" type="button">Abrir a lata</button>
+        <p>Bolachas de manteiga cortadas com um copo, e cookies. Abre o pote, escolhe quantas queres de cada e envia a encomenda.</p>
+        <button class="botao" id="abrir" type="button">Abrir o pote</button>
       </div>
       <div id="aberta" hidden>
         <ul class="escolha" id="escolha"></ul>
         <p class="conta" id="conta" role="status"></p>
         <div class="acoes">
           <a class="botao" href="#encomenda" id="rever">Rever encomenda</a>
-          <button class="ligeiro" id="sortido" type="button">Encher com sortido</button>
+          <button class="ligeiro" id="sortido" type="button">Encher metade de cada</button>
           <button class="ligeiro" id="esvaziar" type="button">Esvaziar</button>
         </div>
       </div>
     </div>
     <div class="palco">
-      <div class="lata" id="lata">
-        <div class="fundo"><div class="lugares" id="lugares"></div></div>
-        <img class="tampa" src="assets/logotipo.webp" width="906" height="906" alt="Bolachas &amp; Companhia, sabor em cada dentada">
+      <div class="cena" id="pote">
+        <img class="pano" src="assets/pano.svg" width="310" height="136" alt="">
+        <div class="vidro">
+          <img src="assets/pote-tras.svg" width="310" height="380" alt="">
+          <div class="lugares" id="lugares"></div>
+          <img class="frente" src="assets/pote-frente.svg" width="310" height="380" alt="">
+        </div>
+        <img class="rotulo" src="assets/logotipo.webp" width="906" height="906" alt="Bolachas &amp; Companhia, sabor em cada dentada">
       </div>
     </div>
   </section>
 
   <section class="bolachas" id="bolachas">
-    <h2>As bolachas</h2>
-    <div class="tabuleiro" id="tabuleiro"></div>
+    <h2>As bolachas que faço</h2>
+    <div class="receitas" id="receitas"></div>
   </section>
 
   <section class="encomenda" id="encomenda">
     <div class="pedido">
       <h2>A tua encomenda</h2>
-      <p class="aviso">Tens alergias ou intolerâncias? Escreve-as nas notas e espera pela nossa resposta antes de comer qualquer bolacha.</p>
+      <p class="aviso">Tens alergias ou intolerâncias? Escreve-as nas notas e espera pela minha resposta antes de comer qualquer bolacha.</p>
       <form id="form">
         <label for="nome">Nome</label>
         <input id="nome" autocomplete="name">

@@ -5,8 +5,7 @@
 :root{
   color-scheme:light;
   --manteiga:#f0c566;   /* fundo principal */
-  --salva:#8fa07c;      /* a lata */
-  --folha:#4d6045;      /* sombra da lata, faixa da encomenda */
+  --folha:#4d6045;      /* faixa da encomenda */
   --chocolate:#42210f;  /* texto e traço */
   --farinha:#fff7e9;    /* o creme do logótipo */
   --margem:clamp(18px,5vw,72px);
@@ -39,29 +38,37 @@ button{cursor:pointer}
 .topo nav{display:flex;gap:22px}
 .topo nav a{padding:10px 0;text-underline-offset:5px}
 
-/* A lata */
-.inicio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;gap:clamp(24px,5vw,80px);margin-top:-80px;padding:92px var(--margem) 84px;min-height:min(860px,100svh);overflow:clip}
-.conversa{display:grid;gap:26px}
+/* A prateleira e o pote */
+.inicio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,5vw,80px);margin-top:-80px;padding:92px var(--margem) 118px;min-height:min(860px,100svh);overflow:clip;
+  background:repeating-linear-gradient(90deg,#f0c566 0 34px,#f3cd77 34px 68px)}
+.conversa{display:grid;gap:26px;align-self:center;padding-bottom:20px}
 #fechada,#aberta{display:grid;gap:22px;justify-items:start}
 #fechada p{font-size:22px;max-width:24em}
-.palco{display:grid;place-items:center}
-.lata{position:relative;width:min(100%,620px,74svh);aspect-ratio:1}
-.fundo{position:absolute;inset:1%;border-radius:50%;background:#6d7e5e;border:clamp(10px,1.7vw,20px) solid var(--salva);box-shadow:0 0 0 3px var(--chocolate),0 22px 0 0 var(--folha),0 22px 0 3px var(--chocolate),inset 0 0 0 3px var(--chocolate),inset 0 16px 0 3px rgba(48,62,42,.55)}
-.lugares{position:absolute;inset:0}
-.lugar{position:absolute;width:22%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;padding:0;border:2px dashed rgba(255,247,233,.5);background:none;cursor:default}
-.lugar.cheio{border:0;cursor:pointer;width:25.5%}
-.lugar img{display:block;width:100%;height:100%;transform:rotate(var(--r));animation:pousar .28s ease-out}
+.palco{position:relative;display:grid;justify-items:center;align-self:end;isolation:isolate}
+.palco::before,.palco::after{content:"";position:absolute;left:-100vw;width:300vw;z-index:-2}
+.palco::before{top:calc(100% - 12px);height:36px;background:linear-gradient(#d39a5c 0 11px,#b0713a 11px);border-block:3px solid var(--chocolate)}
+.palco::after{top:calc(100% + 23px);height:46px;background:url(assets/renda.svg) 0 0/64px 46px repeat-x}
+.cena{position:relative;width:min(100%,600px,82svh);aspect-ratio:1/1.02}
+.vidro{position:absolute;left:18%;bottom:0;width:64%;aspect-ratio:310/380}
+.vidro>img{position:absolute;inset:0;width:100%;height:100%}
+.frente{pointer-events:none}
+.lugares{position:absolute;left:7%;right:7%;bottom:5.2%;aspect-ratio:.88}
+.lugar{position:absolute;aspect-ratio:1;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.lugar:not(.cheio){visibility:hidden}
+.lugar img{display:block;width:100%;height:100%;transform:rotate(var(--r));animation:cair .42s cubic-bezier(.5,0,.8,.6)}
 .lugar.cheio:hover img{filter:brightness(1.07)}
-@keyframes pousar{from{transform:rotate(var(--r)) scale(1.35);opacity:0}}
-.tampa{position:absolute;inset:-1%;width:102%;height:102%;border-radius:50%;box-shadow:0 0 0 3px var(--chocolate),0 9px 0 2px var(--chocolate);z-index:2}
-.aberta .tampa{animation:destapar .95s cubic-bezier(.5,0,.25,1) both}
-@keyframes destapar{
-  0%{transform:none;z-index:2}
-  52%{transform:translate(78%,-34%) rotate(38deg);z-index:2}
-  53%{z-index:-1}
-  100%{transform:translate(17%,-13%) rotate(24deg);z-index:-1}
+@keyframes cair{from{transform:translateY(-240%) rotate(calc(var(--r) - 80deg))}}
+.pano{position:absolute;left:16%;width:68%;height:auto;top:14.5%;z-index:1;transition:transform .8s cubic-bezier(.5,0,.25,1)}
+.rotulo{position:absolute;left:21%;top:37%;width:58%;height:auto;border-radius:50%;z-index:2;box-shadow:0 0 0 3px var(--chocolate);transition:transform .8s cubic-bezier(.5,0,.25,1)}
+/* aberto: o pano pousa atrás do pote e o rótulo fica encostado ao lado */
+.aberta .pano{animation:tirar .9s cubic-bezier(.5,0,.25,1) both}
+@keyframes tirar{
+  0%{transform:none;z-index:1}
+  45%{transform:translate(-20%,-62%) rotate(-16deg);z-index:1}
+  46%{z-index:-1}
+  100%{transform:translate(-65%,197%) rotate(-4deg) scale(.62);z-index:-1}
 }
-.palco,.lata{isolation:isolate}
+.aberta .rotulo{transform:translate(61%,28%) rotate(9deg) scale(.55)}
 
 .escolha{list-style:none;margin:0;padding:0;width:100%;max-width:470px}
 .escolha li{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:14px;padding:7px 0;border-bottom:2px solid rgba(66,33,15,.22)}
@@ -76,13 +83,13 @@ button{cursor:pointer}
 
 /* As bolachas */
 .bolachas{background:var(--farinha);padding:88px var(--margem) 96px}
-.tabuleiro{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px clamp(28px,6vw,96px);margin-top:48px;max-width:1240px}
-.tabuleiro article{display:grid;grid-template-columns:minmax(110px,220px) 1fr;gap:clamp(18px,2.5vw,34px);align-items:center}
-.tabuleiro img{width:100%;height:auto;display:block}
-.tabuleiro h3{font-size:clamp(23px,2.2vw,29px)}
-.tabuleiro p{margin:8px 0 6px}
-.tabuleiro .ligeiro{padding-inline:0;text-align:left}
-.tabuleiro .ligeiro:disabled{text-decoration:none;opacity:.75;cursor:default}
+.receitas{display:grid;gap:72px;margin-top:44px;max-width:1160px}
+.receitas article{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.receitas article:nth-child(even)>img{order:1}
+.receitas img{width:100%;height:auto;display:block}
+.receitas h3{font-size:clamp(28px,3vw,40px)}
+.receitas p{margin:14px 0 22px;font-size:21px;max-width:26em}
+.receitas .botao:disabled{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--chocolate);cursor:default}
 .preco{font-weight:700}
 
 /* Encomenda */
@@ -106,22 +113,23 @@ footer ul{list-style:none;margin:10px 0 0;padding:0}
 footer :focus-visible{outline-color:var(--manteiga)}
 
 @media(max-width:860px){
-  .inicio{grid-template-columns:minmax(0,1fr);gap:30px;min-height:0;padding-bottom:72px}
-  .palco{order:-1;padding-top:14px}
-  .lata{width:min(88%,430px)}
+  .inicio{grid-template-columns:minmax(0,1fr);gap:96px;min-height:0;padding-bottom:64px}
+  .palco{order:-1}
+  .cena{width:min(100%,430px)}
   .conversa,#fechada{text-align:center;justify-items:center}
   #aberta{text-align:left;width:100%;max-width:470px}
-  .encomenda,.tabuleiro{grid-template-columns:minmax(0,1fr)}
+  .encomenda,.receitas article{grid-template-columns:minmax(0,1fr)}
+  .receitas article:nth-child(even)>img{order:0}
+  .receitas{gap:56px}
   .bolachas,.encomenda{padding-block:64px 72px}
-  .tabuleiro{gap:36px}
 }
 @media(max-width:480px){
   .topo{justify-content:center}
-  .inicio{margin-top:-108px;padding-top:120px}
-  .tabuleiro article{grid-template-columns:116px minmax(0,1fr)}
+  .inicio{margin-top:-108px;padding-top:96px}
 }
 @media(prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   .lugar img{animation:none}
-  .aberta .tampa{animation-duration:.01ms}
+  .rotulo{transition:none}
+  .aberta .pano{animation-duration:.01ms}
 }

@@ -8,13 +8,15 @@ const LOJA = {
   morada: '',
   horario: '',
 
-  lugaresNaLata: 12,
+  lugaresNoPote: 12,
 
   // Para mostrar um preço, escreve-o entre plicas, por exemplo: preco: '0,00 €'
   bolachas: [
-    { id: 'pepitas',  nome: 'Pepitas de chocolate',  preco: '', texto: 'Redonda e irregular, com pedaços de chocolate até ao bordo.' },
-    { id: 'manteiga', nome: 'Bolacha de manteiga',   preco: '', texto: 'Dourada e lisa, com o bordo recortado às ondas.' },
-    { id: 'grelha',   nome: 'Bolacha de grelha',     preco: '', texto: 'Dourada, com losangos marcados por cima.' },
-    { id: 'areada',   nome: 'Bolacha areada',        preco: '', texto: 'Clara e picada, daquelas que deixam migalhas.' },
+    { id: 'manteiga', nome: 'Bolacha de manteiga', preco: '', cena: 'copo',
+      titulo: 'Bolachas de manteiga',
+      texto: 'Estendo a massa e corto-as uma a uma com um copo. É a forma que uso, e é por isso que saem redondas e lisas.' },
+    { id: 'cookie', nome: 'Cookie', preco: '', cena: 'monte',
+      titulo: 'Cookies',
+      texto: 'Irregulares, douradas e cheias de pepitas de chocolate, com pedaços até ao bordo.' },
   ],
 };
