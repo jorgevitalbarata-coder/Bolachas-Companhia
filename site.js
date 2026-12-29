@@ -23,7 +23,7 @@
 
   const quantas = id => levas[id] || 0;
   const total = () => LOJA.bolachas.reduce((t, b) => t + quantas(b.id), 0);
-  const frase = b => `${quantas(b.id)} ${quantas(b.id) === 1 ? 'leva' : 'levas'} de ${b.titulo.toLowerCase()}`;
+  const frase = b => `${quantas(b.id)} ${quantas(b.id) === 1 ? 'leva' : 'levas'} de ${b.titulo.toLowerCase()}${b.porLeva ? ` (${quantas(b.id) * b.porLeva})` : ''}`;
 
   // Lugares: filas encostadas, de baixo para cima, como num pote a sério.
   const colunas = Math.max(2, Math.round(Math.sqrt(LUGARES * 0.8)));
@@ -55,7 +55,7 @@
     const juntar = cria('button', { type: 'button', className: 'botao' });
     juntar.addEventListener('click', () => { abre(); muda(b.id, 1); });
     const texto = cria('div', {}, cria('h3', { textContent: b.titulo }), cria('p', { textContent: b.texto }));
-    if (b.porLeva) texto.append(cria('p', { textContent: `Cada leva traz ${b.porLeva}.` }));
+    if (b.porLeva) texto.append(cria('p', { textContent: `Cada leva traz ${b.porLeva}, todas iguais.` }));
     if (b.preco) texto.append(cria('p', { className: 'preco', textContent: `${b.preco} por leva` }));
     texto.append(juntar);
     $('receitas').append(cria('article', {}, cria('img', { src: `assets/${b.cena}.svg`, alt: '', width: 560, height: 400 }), texto));
@@ -64,19 +64,15 @@
 
   function muda(id, passo) {
     levas[id] = Math.min(MAXIMO, Math.max(0, quantas(id) + passo));
+    if (passo > 0) ultima = id;
     mostra();
   }
 
-  // O pote enche com a primeira leva e mistura as bolachas na proporção pedida.
+  // Uma leva é de um só tipo: o pote mostra a última que a pessoa escolheu.
+  let ultima = '';
   function recheio() {
-    if (!total()) return [];
-    const postas = {};
-    return Array.from({ length: LUGARES }, (_, i) => {
-      const falta = b => (quantas(b.id) / total()) * (i + 1) - (postas[b.id] || 0);
-      const { id } = LOJA.bolachas.reduce((a, b) => (falta(b) > falta(a) + 1e-9 ? b : a));
-      postas[id] = (postas[id] || 0) + 1;
-      return id;
-    });
+    const b = LOJA.bolachas.find(x => x.id === ultima && quantas(x.id)) || LOJA.bolachas.find(x => quantas(x.id));
+    return b ? Array(LUGARES).fill(b.id) : [];
   }
 
   function abre() {
