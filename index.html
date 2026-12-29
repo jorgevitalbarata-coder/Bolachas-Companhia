@@ -4,34 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bolachas &amp; Companhia</title>
-<meta name="claude:search" content="Site da loja Bolachas &amp; Companhia. Abre-se uma lata metálica verde e dourada com o logótipo na tampa, enche-se com bolachas de manteiga e cookies, no mínimo 12 de cada qualidade, e prepara-se a mensagem de encomenda. Aspeto tradicional, com toalha às riscas amarelas, renda e pano aos quadrados.">
+<meta name="claude:search" content="Site da loja Bolachas &amp; Companhia. Abre-se uma lata metálica verde e dourada com o logótipo na tampa, enche-se com bolachas de manteiga e cookies, no mínimo 12 de cada qualidade, e prepara-se a mensagem de encomenda. Aspeto tradicional, com fundo de papel creme, abas coloridas, cartões e enfeites antigos.">
 <meta name="description" content="Bolachas de manteiga e cookies. Enche a lata e envia a encomenda.">
 <meta property="og:title" content="Bolachas &amp; Companhia">
 <meta property="og:description" content="Sabor em cada dentada.">
 <meta property="og:image" content="assets/partilha.jpg">
-<meta name="theme-color" content="#f0c566">
+<meta name="theme-color" content="#42210f">
 <link rel="icon" href="assets/cookie.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/icone-180.png">
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
+<header class="barra">
+<a class="marca" href="#inicio">Bolachas &amp; Companhia</a>
 <nav class="abas" aria-label="Páginas">
   <a href="#inicio" data-aba="inicio">Início</a>
   <a href="#bolachas" data-aba="bolachas">Bolachas</a>
   <a href="#informacoes" data-aba="informacoes" aria-label="Informações">Info<span class="longo">rmações</span></a>
   <a href="#encomenda" data-aba="encomenda">Encomendar <span id="total"></span></a>
 </nav>
+</header>
 
 <div class="folha">
-<header class="topo"><a class="marca" href="#inicio">Bolachas &amp; Companhia</a></header>
-
 <main>
   <section class="inicio" id="inicio">
-    <div class="titulo"><h1>Sabor em <span>cada dentada</span></h1></div>
+    <div class="titulo"><p class="marca loja">Bolachas &amp; Companhia</p><h1>Sabor em <span>cada dentada</span></h1></div>
     <div class="conversa">
       <div id="fechada">
         <p id="convite">Bolachas de manteiga, cookies ou as duas. Abre a lata e põe quantas quiseres, a partir de 12 de cada qualidade.</p>
-        <button class="botao" id="abrir" type="button">Abrir a lata</button>
+        <button class="botao louros" id="abrir" type="button">Abrir a lata</button>
       </div>
       <div id="aberta" hidden>
         <ul class="escolha" id="escolha"></ul>
@@ -55,10 +56,13 @@
   <section class="bolachas" id="bolachas">
     <h1>As bolachas que faço</h1>
     <div class="receitas" id="receitas"></div>
+    <div class="enfeite simples" aria-hidden="true"></div>
   </section>
 
   <section class="informacoes" id="informacoes">
+    <p class="marca loja">Bolachas &amp; Companhia</p>
     <h1>Antes de encomendares</h1>
+    <div class="enfeite" aria-hidden="true"></div>
     <div class="colunas">
       <div>
         <h2>Ingredientes e alergénios</h2>
@@ -69,10 +73,12 @@
         <dl id="condicoes"></dl>
       </div>
     </div>
+    <div class="enfeite fim" aria-hidden="true"></div>
   </section>
 
   <section class="encomenda" id="encomenda">
     <div class="pedido">
+      <p class="marca loja">Bolachas &amp; Companhia</p>
       <h1>A tua encomenda</h1>
       <p class="aviso">Tens alergias ou intolerâncias? Escreve-as nas notas e espera pela minha resposta antes de comer qualquer bolacha. <a href="#informacoes">Ver ingredientes</a></p>
       <form id="form">
