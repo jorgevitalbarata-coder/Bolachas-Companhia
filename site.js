@@ -1,89 +1,123 @@
 {
   const $ = id => document.getElementById(id);
-  const LUGARES = 12;   // bolachas desenhadas no pote, só ilustração
-  const MAXIMO = 20;    // levas de cada bolacha por encomenda
-  const CHAVE = 'levas-bolachas';
-  const porId = id => LOJA.bolachas.find(b => b.id === id);
+  const MINIMO = LOJA.minimo;
+  const COLUNAS = 3;      // por qualidade, dentro da caixa
+  const DESENHADAS = 60;  // daqui para cima as bolachas são um padrão repetido, para a caixa não ter fim
+  const LIMITE = 9999;
+  const CHAVE = 'caixa-bolachas';
   const cria = (tag, props = {}, ...filhos) => {
     const e = Object.assign(document.createElement(tag), props);
     e.append(...filhos);
     return e;
   };
   const imagem = b => cria('img', { src: `assets/${b.id}.svg`, alt: '', width: 240, height: 240 });
+  const acerta = n => Math.min(LIMITE, Math.max(0, Math.trunc(Number(n)) || 0));
 
-  // Quantas levas de cada bolacha: { manteiga: 1, cookie: 2 }
-  let levas = {};
+  // Quantas bolachas de cada qualidade: { manteiga: 12, cookie: 15 }
+  const caixa = {};
   try {
-    const guardadas = JSON.parse(localStorage.getItem(CHAVE)) || {};
-    for (const b of LOJA.bolachas) {
-      const n = Math.trunc(Number(guardadas[b.id]));
-      if (n > 0) levas[b.id] = Math.min(n, MAXIMO);
-    }
+    const guardada = JSON.parse(localStorage.getItem(CHAVE)) || {};
+    for (const b of LOJA.bolachas) caixa[b.id] = acerta(guardada[b.id]);
   } catch { /* sem armazenamento, começa vazia */ }
 
-  const quantas = id => levas[id] || 0;
-  const total = () => LOJA.bolachas.reduce((t, b) => t + quantas(b.id), 0);
-  const frase = b => `${quantas(b.id)} ${quantas(b.id) === 1 ? 'leva' : 'levas'} de ${b.titulo.toLowerCase()}${b.porLeva ? ` (${quantas(b.id) * b.porLeva})` : ''}`;
-
-  // Lugares: filas encostadas, de baixo para cima, como num pote a sério.
-  const colunas = Math.max(2, Math.round(Math.sqrt(LUGARES * 0.8)));
-  const filas = Math.ceil(LUGARES / colunas);
-  const largura = 92 / colunas;                 // em % da largura do pote por dentro
-  const PROPORCAO = 0.88;                       // largura / altura do interior
-  const subida = Math.min(largura * PROPORCAO * 0.94, (100 - largura * PROPORCAO) / Math.max(1, filas - 1));
-  const lugares = Array.from({ length: LUGARES }, (_, i) => {
-    const fila = Math.floor(i / colunas);
-    const b = cria('div', { className: 'lugar' });
-    b.style.width = `${largura * 1.04}%`;
-    b.style.left = `${(i % colunas) * largura + (fila % 2 ? 7 : 0)}%`;
-    b.style.bottom = `${fila * subida}%`;
-    b.style.setProperty('--r', `${(i * 67) % 90 - 45}deg`);
-    b.style.setProperty('--espera', `${i * 35}ms`);
-    $('lugares').append(b);
-    return b;
-  });
+  const quantas = b => caixa[b.id] || 0;
+  const conta = (n, b) => `${n} ${n === 1 ? b.uma : b.titulo.toLowerCase()}`;
+  const escolhidas = () => LOJA.bolachas.filter(quantas);
+  // Cada qualidade ou não vai, ou leva pelo menos o mínimo.
+  const emFalta = () => escolhidas().filter(b => quantas(b) < MINIMO);
+  const pronta = () => escolhidas().length > 0 && !emFalta().length;
 
   const linhas = LOJA.bolachas.map(b => {
-    const menos = cria('button', { type: 'button', textContent: '−', ariaLabel: `Tirar uma leva de ${b.titulo.toLowerCase()}` });
-    const mais = cria('button', { type: 'button', textContent: '+', ariaLabel: `Juntar uma leva de ${b.titulo.toLowerCase()}` });
-    const n = cria('output');
-    menos.addEventListener('click', () => muda(b.id, -1));
-    mais.addEventListener('click', () => muda(b.id, 1));
+    const nome = b.titulo.toLowerCase();
+    const menos = cria('button', { type: 'button', textContent: '−', ariaLabel: `Tirar uma: ${nome}` });
+    const mais = cria('button', { type: 'button', textContent: '+', ariaLabel: `Pôr uma: ${nome}` });
+    const doze = cria('button', { type: 'button', className: 'doze', textContent: `+${MINIMO}`, ariaLabel: `Pôr ${MINIMO}: ${nome}` });
+    const numero = cria('input', { type: 'number', id: `n-${b.id}`, min: 0, max: LIMITE, inputMode: 'numeric', ariaLabel: `Quantidade de ${nome}` });
+    menos.addEventListener('click', () => muda(b, quantas(b) - 1));
+    mais.addEventListener('click', () => muda(b, quantas(b) + 1));
+    doze.addEventListener('click', () => muda(b, quantas(b) + MINIMO));
+    numero.addEventListener('input', () => muda(b, numero.value));
+    numero.addEventListener('focus', () => numero.select());
+    numero.addEventListener('blur', () => { numero.value = quantas(b); });
     $('escolha').append(cria('li', {}, imagem(b), cria('b', { textContent: b.titulo }),
-      cria('div', { className: 'passos' }, menos, n, mais)));
+      cria('div', { className: 'passos' }, menos, numero, mais, doze)));
 
     const juntar = cria('button', { type: 'button', className: 'botao' });
-    juntar.addEventListener('click', () => { abre(); muda(b.id, 1); });
+    juntar.addEventListener('click', () => { abre(); muda(b, quantas(b) + MINIMO); });
     const texto = cria('div', {}, cria('h3', { textContent: b.titulo }), cria('p', { textContent: b.texto }));
-    if (b.porLeva) texto.append(cria('p', { textContent: `Cada leva traz ${b.porLeva}, todas iguais.` }));
-    if (b.preco) texto.append(cria('p', { className: 'preco', textContent: `${b.preco} por leva` }));
+    if (b.preco) texto.append(cria('p', { className: 'preco', textContent: b.preco }));
     texto.append(juntar);
     $('receitas').append(cria('article', {}, cria('img', { src: `assets/${b.cena}.svg`, alt: '', width: 560, height: 400 }), texto));
-    return { b, menos, mais, n, juntar };
+
+    const divisao = cria('div', { className: 'divisao', tabIndex: 0, role: 'group', ariaLabel: `Na caixa: ${b.titulo.toLowerCase()}` });
+    $('dentro').append(divisao);
+    return { b, menos, mais, numero, juntar, divisao };
   });
 
-  function muda(id, passo) {
-    levas[id] = Math.min(MAXIMO, Math.max(0, quantas(id) + passo));
-    if (passo > 0) ultima = id;
+  function muda(b, n) {
+    const antes = quantas(b);
+    caixa[b.id] = acerta(n);
     mostra();
+    if (quantas(b) > antes) mostraUltima(b);
   }
 
-  // Uma leva é de um só tipo: o pote mostra a última que a pessoa escolheu.
-  let ultima = '';
-  function recheio() {
-    const b = LOJA.bolachas.find(x => x.id === ultima && quantas(x.id)) || LOJA.bolachas.find(x => quantas(x.id));
-    return b ? Array(LUGARES).fill(b.id) : [];
+  // Desce a caixa até à última bolacha que entrou.
+  function mostraUltima(b) {
+    const { divisao } = linhas.find(l => l.b === b);
+    const fila = divisao.clientWidth / COLUNAS;
+    const fundo = Math.ceil(quantas(b) / COLUNAS) * fila;
+    divisao.scrollTo({ top: Math.max(0, fundo + fila * 0.6 - divisao.clientHeight) });
+  }
+
+  function arruma({ b, divisao }) {
+    const n = quantas(b);
+    const soltas = Math.min(n, DESENHADAS);
+    // Há sempre lugares vazios à espera: os que faltam para o mínimo, ou mais uma fila.
+    const lugares = Math.max(MINIMO, Math.ceil((n + 1) / COLUNAS) * COLUNAS);
+    const vazios = lugares - n;
+    let padrao = divisao.querySelector('.padrao');
+    padrao?.remove();
+    divisao.querySelectorAll('.vazio').forEach(v => v.remove());
+    const postas = divisao.querySelectorAll('.bolacha');
+    for (let i = postas.length - 1; i >= soltas; i--) postas[i].remove();
+    for (let i = postas.length; i < soltas; i++) {
+      const el = cria('div', { className: 'bolacha' }, imagem(b));
+      el.style.setProperty('--r', `${(i * 67) % 90 - 45}deg`);
+      el.style.setProperty('--espera', `${Math.min(i - postas.length, 12) * 30}ms`);
+      divisao.append(el);
+    }
+    const filasPadrao = Math.floor((n - soltas) / COLUNAS);
+    if (filasPadrao) {
+      padrao = cria('div', { className: 'padrao' });
+      padrao.style.aspectRatio = `${COLUNAS} / ${filasPadrao}`;
+      padrao.style.backgroundImage = `url(assets/${b.id}.svg)`;
+      divisao.append(padrao);
+    }
+    const resto = n - soltas - filasPadrao * COLUNAS;
+    for (let i = 0; i < resto; i++) {
+      const el = cria('div', { className: 'vazio cheia' }, imagem(b));
+      divisao.append(el);
+    }
+    for (let i = 0; i < vazios; i++) divisao.append(cria('div', { className: 'vazio' }));
   }
 
   function abre() {
-    $('pote').classList.add('aberta');
+    $('caixa').classList.add('aberta');
     $('fechada').hidden = true;
     $('aberta').hidden = false;
   }
 
+  function aviso() {
+    if (!escolhidas().length) return `Põe pelo menos ${MINIMO} da mesma qualidade.`;
+    const f = emFalta().map(b => conta(MINIMO - quantas(b), b));
+    if (!f.length) return '';
+    const uma = emFalta().length === 1 && MINIMO - quantas(emFalta()[0]) === 1;
+    return `${uma ? 'Falta' : 'Faltam'} ${f.join(' e ')} para o mínimo de ${MINIMO}${f.length > 1 ? ' de cada' : ''}.`;
+  }
+
   function mensagem() {
-    if (!total()) return '';
-    const partes = ['Olá! Queria encomendar:', ...LOJA.bolachas.filter(b => quantas(b.id)).map(frase)];
+    if (!pronta()) return '';
+    const partes = ['Olá! Queria encomendar:', ...escolhidas().map(b => conta(quantas(b), b))];
     const dia = $('dia').value;
     if (dia) partes.push('', `Para o dia ${dia.split('-').reverse().join('/')}`);
     const notas = $('notas').value.trim();
@@ -95,7 +129,7 @@
 
   function mostraMensagem() {
     const texto = mensagem();
-    $('mensagem').textContent = texto || 'Ainda não escolheste nenhuma leva. Escolhe pelo menos uma para veres aqui a mensagem.';
+    $('mensagem').textContent = texto || aviso();
     $('envio').hidden = !texto;
     $('estado').textContent = '';
     const t = encodeURIComponent(texto);
@@ -104,23 +138,20 @@
   }
 
   function mostra() {
-    const pote = recheio();
-    lugares.forEach((el, i) => {
-      const id = pote[i] || '';
-      if ((el.dataset.id || '') === id) return;
-      el.dataset.id = id;
-      el.replaceChildren(...(id ? [imagem(porId(id))] : []));
+    linhas.forEach(l => {
+      const n = quantas(l.b);
+      arruma(l);
+      if (document.activeElement !== l.numero || acerta(l.numero.value) !== n) l.numero.value = n;
+      l.menos.disabled = !n;
+      l.mais.disabled = l.juntar.disabled = n >= LIMITE;
+      l.juntar.textContent = n ? `Pôr mais ${MINIMO} (já tens ${n})` : `Pôr ${MINIMO} na caixa`;
     });
-    linhas.forEach(({ b, menos, mais, n, juntar }) => {
-      n.textContent = quantas(b.id);
-      menos.disabled = !quantas(b.id);
-      mais.disabled = juntar.disabled = quantas(b.id) >= MAXIMO;
-      juntar.textContent = quantas(b.id) ? `Juntar outra leva (já tens ${quantas(b.id)})` : 'Encomendar uma leva';
-    });
-    const escolhidas = LOJA.bolachas.filter(b => quantas(b.id)).map(frase);
-    $('conta').textContent = escolhidas.length ? escolhidas.join(' e ') : 'Escolhe quantas levas queres de cada.';
-    $('rever').hidden = $('esvaziar').hidden = !escolhidas.length;
-    try { localStorage.setItem(CHAVE, JSON.stringify(levas)); } catch { /* ignora */ }
+    $('conta').textContent = pronta()
+      ? `${escolhidas().map(b => conta(quantas(b), b)).join(' e ')}. Já podes encomendar.`
+      : aviso();
+    $('rever').hidden = !pronta();
+    $('esvaziar').hidden = !escolhidas().length;
+    try { localStorage.setItem(CHAVE, JSON.stringify(caixa)); } catch { /* ignora */ }
     mostraMensagem();
   }
 
@@ -159,8 +190,8 @@
   $('form').addEventListener('input', mostraMensagem);
   $('form').addEventListener('submit', e => e.preventDefault());
   $('abrir').addEventListener('click', () => { abre(); $('escolha').querySelector('button:not(:disabled)')?.focus({ preventScroll: true }); });
-  $('esvaziar').addEventListener('click', () => { levas = {}; mostra(); });
+  $('esvaziar').addEventListener('click', () => { LOJA.bolachas.forEach(b => { caixa[b.id] = 0; }); mostra(); linhas.forEach(l => l.divisao.scrollTo({ top: 0 })); });
 
-  if (total()) abre();
+  if (escolhidas().length) abre();
   mostra();
 }

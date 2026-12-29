@@ -8,11 +8,11 @@ Abre o `index.html` no browser.
 
 ## Mudar os dados da loja
 
-Tudo está em `config.js`: WhatsApp, email, telefone, morada, horário, nomes das bolachas, preço por leva e quantas bolachas traz cada leva. O que ficar vazio não aparece no site.
+Tudo está em `config.js`: WhatsApp, email, telefone, morada, horário, nomes das bolachas, preços e o mínimo de cada qualidade por encomenda. O que ficar vazio não aparece no site.
 
 Enquanto não houver WhatsApp nem email, o cliente só consegue copiar a mensagem da encomenda.
 
-Cada bolacha usa duas imagens: `assets/<id>.svg` (a que cai no pote) e `assets/<cena>.svg` (a grande). Para juntar uma nova, acrescenta-a em `config.js` e põe as duas imagens em `assets`.
+Cada bolacha usa duas imagens: `assets/<id>.svg` (a que entra na caixa) e `assets/<cena>.svg` (a grande). Para juntar uma nova, acrescenta-a em `config.js` e põe as duas imagens em `assets`.
 
 ## Ligar ao computador
 
