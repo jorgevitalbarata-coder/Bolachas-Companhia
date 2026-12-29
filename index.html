@@ -15,20 +15,19 @@
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<a class="saltar" href="#bolachas">Saltar para as bolachas</a>
+<nav class="abas" aria-label="Páginas">
+  <a href="#inicio" data-aba="inicio">Início</a>
+  <a href="#bolachas" data-aba="bolachas">Bolachas</a>
+  <a href="#encomenda" data-aba="encomenda">Encomendar <span id="total"></span></a>
+</nav>
 
-<header class="topo">
-  <a class="marca" href="#inicio">Bolachas &amp; Companhia</a>
-  <nav aria-label="Principal">
-    <a href="#bolachas">Bolachas</a>
-    <a href="#encomenda">Encomendar</a>
-  </nav>
-</header>
+<div class="folha">
+<header class="topo"><a class="marca" href="#inicio">Bolachas &amp; Companhia</a></header>
 
 <main>
   <section class="inicio" id="inicio">
+    <div class="titulo"><h1>Sabor em <span>cada dentada</span></h1></div>
     <div class="conversa">
-      <h1>Sabor em cada dentada</h1>
       <div id="fechada">
         <p>Bolachas de manteiga, cookies ou as duas. Abre a caixa e põe quantas quiseres, a partir de 12 de cada qualidade.</p>
         <button class="botao" id="abrir" type="button">Abrir a caixa</button>
@@ -51,13 +50,13 @@
   </section>
 
   <section class="bolachas" id="bolachas">
-    <h2>As bolachas que faço</h2>
+    <h1>As bolachas que faço</h1>
     <div class="receitas" id="receitas"></div>
   </section>
 
   <section class="encomenda" id="encomenda">
     <div class="pedido">
-      <h2>A tua encomenda</h2>
+      <h1>A tua encomenda</h1>
       <p class="aviso">Tens alergias ou intolerâncias? Escreve-as nas notas e espera pela minha resposta antes de comer qualquer bolacha.</p>
       <form id="form">
         <label for="nome">Nome</label>
@@ -69,13 +68,14 @@
       </form>
     </div>
     <div class="talao">
-      <h3>Mensagem a enviar</h3>
+      <h2>Mensagem a enviar</h2>
       <pre id="mensagem"></pre>
       <div class="acoes" id="envio"></div>
       <p id="estado" role="status"></p>
     </div>
   </section>
 </main>
+</div>
 
 <footer>
   <img src="assets/logotipo.webp" width="906" height="906" alt="" loading="lazy">

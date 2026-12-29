@@ -44,7 +44,7 @@
 
     const juntar = cria('button', { type: 'button', className: 'botao' });
     juntar.addEventListener('click', () => { abre(); muda(b, quantas(b) + MINIMO); });
-    const texto = cria('div', {}, cria('h3', { textContent: b.titulo }), cria('p', { textContent: b.texto }));
+    const texto = cria('div', {}, cria('h2', { textContent: b.titulo }), cria('p', { textContent: b.texto }));
     if (b.preco) texto.append(cria('p', { className: 'preco', textContent: b.preco }));
     texto.append(juntar);
     $('receitas').append(cria('article', {}, cria('img', { src: `assets/${b.cena}.svg`, alt: '', width: 560, height: 400 }), texto));
@@ -149,6 +149,8 @@
     $('conta').textContent = pronta()
       ? `${escolhidas().map(b => conta(quantas(b), b)).join(' e ')}. Já podes encomendar.`
       : aviso();
+    const n = LOJA.bolachas.reduce((t, b) => t + quantas(b), 0);
+    $('total').textContent = n ? `(${n})` : '';
     $('rever').hidden = !pronta();
     $('esvaziar').hidden = !escolhidas().length;
     try { localStorage.setItem(CHAVE, JSON.stringify(caixa)); } catch { /* ignora */ }
@@ -191,6 +193,22 @@
   $('form').addEventListener('submit', e => e.preventDefault());
   $('abrir').addEventListener('click', () => { abre(); $('escolha').querySelector('button:not(:disabled)')?.focus({ preventScroll: true }); });
   $('esvaziar').addEventListener('click', () => { LOJA.bolachas.forEach(b => { caixa[b.id] = 0; }); mostra(); linhas.forEach(l => l.divisao.scrollTo({ top: 0 })); });
+
+  // Abas: a página aberta está no endereço (#bolachas), por isso o botão de voltar funciona.
+  const abas = [...document.querySelectorAll('.abas a')];
+  function mudaAba(comFoco) {
+    const pedida = location.hash.slice(1);
+    const ativa = abas.some(a => a.dataset.aba === pedida) ? pedida : 'inicio';
+    document.body.dataset.aba = ativa;
+    abas.forEach(a => {
+      const esta = a.dataset.aba === ativa;
+      esta ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+      $(a.dataset.aba).hidden = !esta;
+    });
+    if (comFoco) scrollTo({ top: 0, behavior: 'instant' });
+  }
+  addEventListener('hashchange', () => mudaAba(true));
+  mudaAba(false);
 
   if (escolhidas().length) abre();
   mostra();
