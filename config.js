@@ -10,7 +10,7 @@ const LOJA = {
 
   // Aba Informações. O que ficar vazio diz ao cliente para combinar contigo por mensagem.
   entrega: '',            // onde se levanta, se entregas, zona e custo
-  pagamento: '',          // por exemplo: 'MB Way ou dinheiro'
+  pagamento: 'Em dinheiro, na hora em que recebes as bolachas.',   // como te pagam
   antecedenciaDias: 0,    // dias que precisas; o calendário bloqueia os dias antes disso
 
   minimo: 12,     // mínimo de cada qualidade para encomendar
