@@ -10,12 +10,12 @@ const LOJA = {
 
   minimo: 12,     // mínimo de cada qualidade para encomendar
 
-  // preco: escreve como queres que apareça, por exemplo: '0,00 € cada 12'
+  // preco: euros por cada 12 (o mínimo). Uma a mais paga a sua parte. Com 0 não aparece preço.
   bolachas: [
-    { id: 'manteiga', uma: 'bolacha de manteiga', preco: '', cena: 'monte-manteiga',
+    { id: 'manteiga', uma: 'bolacha de manteiga', preco: 3, cena: 'monte-manteiga',
       titulo: 'Bolachas de manteiga',
       texto: 'Redondas, lisas e douradas, com sabor a manteiga.' },
-    { id: 'cookie', uma: 'cookie', preco: '', cena: 'monte',
+    { id: 'cookie', uma: 'cookie', preco: 6, cena: 'monte',
       titulo: 'Cookies',
       texto: 'Irregulares, douradas e cheias de pepitas de chocolate, com pedaços até ao bordo.' },
   ],

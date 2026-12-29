@@ -81,7 +81,10 @@ button{cursor:pointer}
 .escolha{list-style:none;margin:0;padding:0;width:100%;max-width:500px}
 .escolha li{display:grid;grid-template-columns:54px 1fr auto;align-items:center;gap:14px;padding:7px 0;border-bottom:2px solid rgba(66,33,15,.22)}
 .escolha img{width:54px;height:54px;display:block}
-.escolha b{font-weight:700;line-height:1.2}
+.escolha b{display:block;font-weight:700;line-height:1.2}
+.escolha span{font-size:17px;line-height:1.2}
+.soma{font:400 30px/1 "Young Serif",Georgia,serif}
+.soma:empty{display:none}
 .passos{display:flex;align-items:center}
 .passos button{flex:none;width:44px;height:44px;border:2px solid var(--chocolate);border-radius:50%;background:none;font-size:24px;line-height:1;padding:0}
 .passos button:hover:not(:disabled){background:var(--chocolate);color:var(--farinha)}
@@ -100,7 +103,7 @@ button{cursor:pointer}
 .receitas img{width:100%;height:auto;display:block}
 .receitas p{margin:14px 0 22px;font-size:21px;max-width:26em}
 .receitas .botao:disabled{background:none;color:inherit;box-shadow:inset 0 0 0 2px var(--chocolate);cursor:default}
-.preco{font-weight:700}
+.receitas .preco{font-weight:700;font-size:24px}
 
 /* Encomenda */
 .encomenda{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,6vw,96px);padding:30px var(--margem) 96px;align-items:start}
@@ -145,6 +148,7 @@ footer :focus-visible{outline-color:var(--manteiga)}
   .escolha li{grid-template-columns:40px 1fr auto;gap:8px}
   .escolha img{width:40px;height:40px}
   .escolha b{font-size:17px}
+  .escolha span{font-size:16px}
   .passos input{width:46px}
   .passos .doze{margin-left:5px;padding:0 9px}
 }

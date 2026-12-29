@@ -23,6 +23,10 @@
   const quantas = b => caixa[b.id] || 0;
   const conta = (n, b) => `${n} ${n === 1 ? b.uma : b.titulo.toLowerCase()}`;
   const escolhidas = () => LOJA.bolachas.filter(quantas);
+  const euros = v => `${v.toFixed(2).replace('.', ',')}\u00a0€`;
+  const custo = b => Math.round(quantas(b) * b.preco * 100 / MINIMO) / 100;
+  const comPreco = LOJA.bolachas.every(b => b.preco > 0);
+  const soma = () => euros(escolhidas().reduce((t, b) => t + custo(b), 0));
   // Cada qualidade ou não vai, ou leva pelo menos o mínimo.
   const emFalta = () => escolhidas().filter(b => quantas(b) < MINIMO);
   const pronta = () => escolhidas().length > 0 && !emFalta().length;
@@ -39,13 +43,13 @@
     numero.addEventListener('input', () => muda(b, numero.value));
     numero.addEventListener('focus', () => numero.select());
     numero.addEventListener('blur', () => { numero.value = quantas(b); });
-    $('escolha').append(cria('li', {}, imagem(b), cria('b', { textContent: b.titulo }),
+    $('escolha').append(cria('li', {}, imagem(b), cria('div', {}, cria('b', { textContent: b.titulo }), ...(b.preco ? [cria('span', { textContent: `${euros(b.preco)} cada ${MINIMO}` })] : [])),
       cria('div', { className: 'passos' }, menos, numero, mais, doze)));
 
     const juntar = cria('button', { type: 'button', className: 'botao' });
     juntar.addEventListener('click', () => { abre(); muda(b, quantas(b) + MINIMO); });
     const texto = cria('div', {}, cria('h2', { textContent: b.titulo }), cria('p', { textContent: b.texto }));
-    if (b.preco) texto.append(cria('p', { className: 'preco', textContent: b.preco }));
+    if (b.preco) texto.append(cria('p', { className: 'preco', textContent: `${euros(b.preco)} cada ${MINIMO}` }));
     texto.append(juntar);
     $('receitas').append(cria('article', {}, cria('img', { src: `assets/${b.cena}.svg`, alt: '', width: 560, height: 400 }), texto));
 
@@ -117,7 +121,8 @@
 
   function mensagem() {
     if (!pronta()) return '';
-    const partes = ['Olá! Queria encomendar:', ...escolhidas().map(b => conta(quantas(b), b))];
+    const partes = ['Olá! Queria encomendar:', ...escolhidas().map(b => conta(quantas(b), b) + (comPreco ? `: ${euros(custo(b))}` : ''))];
+    if (comPreco) partes.push(`Total: ${soma()}`);
     const dia = $('dia').value;
     if (dia) partes.push('', `Para o dia ${dia.split('-').reverse().join('/')}`);
     const notas = $('notas').value.trim();
@@ -151,6 +156,7 @@
       : aviso();
     const n = LOJA.bolachas.reduce((t, b) => t + quantas(b), 0);
     $('total').textContent = n ? `(${n})` : '';
+    $('soma').textContent = comPreco && pronta() ? `Total: ${soma()}` : '';
     $('rever').hidden = !pronta();
     $('esvaziar').hidden = !escolhidas().length;
     try { localStorage.setItem(CHAVE, JSON.stringify(caixa)); } catch { /* ignora */ }
